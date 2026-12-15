@@ -1,0 +1,8 @@
+{
+  "appId": "br.com.manutencao.infofalha",
+  "appName": "Info de Falha",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

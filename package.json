@@ -1,0 +1,20 @@
+{
+  "name": "info-falha-motor-transmissao-diferencial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Informação de Falha Motor, Transmissão e Diferencial — PWA + APK Android (Capacitor)",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/share": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

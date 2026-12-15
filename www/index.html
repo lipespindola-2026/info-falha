@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D20A11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Info de Falha">
+<title>Informação de Falha Motor, Transmissão e Diferencial</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script src="lib/jspdf.umd.min.js" defer></script>
+<script src="lib/xlsx.full.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<header>
+  <img src="img/logo.jpg" alt="Tereos" id="logoImg">
+  <div class="tt">
+    <b>Informação de Falha</b>
+    <span>Motor · Transmissão · Diferencial</span>
+  </div>
+  <div class="acts">
+    <button class="icon-btn" id="btnHist" title="Histórico" aria-label="Histórico">🕘</button>
+    <button class="icon-btn" id="btnCfg" title="Configurações de envio" aria-label="Configurações">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <div class="alert">🚨 INFO DE FALHA – MANUTENÇÃO AUTOMOTIVA 🚨<small>‼️ MOTOR / TRANSMISSÃO / DIFERENCIAL ‼️</small></div>
+  <div class="editing hidden" id="editBox"><span>📌 Registro salvo no histórico — alterações atualizam este mesmo registro.</span><button class="btn btn-out" style="padding:7px 10px;font-size:13px;flex:none" id="btnSairEdit">＋ Novo</button></div>
+
+  <form id="frm" autocomplete="off" onsubmit="return false">
+    <section class="card">
+      <h2>📋 Identificação</h2>
+      <div class="body grid">
+        <div class="f"><label for="dataHora">Data e horário <span class="req">*</span></label>
+          <input type="datetime-local" id="dataHora" required></div>
+        <div class="f"><label for="frente">Frente de serviço <span class="req">*</span></label>
+          <input id="frente" required placeholder="Ex.: Frente 03 – Colheita"></div>
+        <div class="f"><label for="frota">Frota <span class="req">*</span></label>
+          <input id="frota" required placeholder="Ex.: 12345"></div>
+        <div class="f"><label for="modelo">Modelo <span class="req">*</span></label>
+          <input id="modelo" required placeholder="Ex.: Colhedora / Trator / Caminhão"></div>
+        <div class="f"><label for="horimetro">Horímetro atual <span class="req">*</span></label>
+          <input id="horimetro" required inputmode="decimal" placeholder="Ex.: 8.452,6">
+          <div class="hori">
+            <button type="button" class="btn btn-out hori-btn" id="btnHori">📷 Tirar foto do horímetro</button>
+            <div class="hori-prev hidden" id="horiPrev">
+              <img id="horiImg" alt="Foto do horímetro">
+              <div class="hori-info"><b>Foto do horímetro</b><span>Vai em destaque no PDF</span>
+                <div class="hori-acts"><button type="button" id="horiTrocar">Trocar</button><button type="button" id="horiRemover">Remover</button></div>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="inHori" accept="image/*" capture="environment" class="hidden">
+        </div>
+        <div class="f"><label for="os">Nº da OS</label>
+          <input id="os" placeholder="Se já aberta"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>⚙️ Informações da falha</h2>
+      <div class="body">
+        <div class="f"><label for="componente">Componente danificado <span class="req">*</span></label>
+          <input id="componente" required placeholder="Ex.: Motor – bronzina de biela">
+          <div class="chips" data-target="componente">
+            <button type="button" class="chip">Motor</button>
+            <button type="button" class="chip">Transmissão</button>
+            <button type="button" class="chip">Diferencial</button>
+          </div>
+        </div>
+        <div class="f"><label for="descricao">Descrição da falha <span class="req">*</span></label>
+          <textarea id="descricao" required placeholder="O que foi observado (ruído, vazamento, travamento, perda de potência, temperatura...)"></textarea></div>
+        <div class="f"><label for="atividade">Atividade realizada no momento da quebra</label>
+          <textarea id="atividade" placeholder="Ex.: Transbordo em aclive, carregado"></textarea></div>
+        <div class="f"><label for="suspeita">Suspeita inicial da causa</label>
+          <textarea id="suspeita" placeholder="Ex.: Falta de lubrificação, sobrecarga, fadiga..."></textarea></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🛠️ Tratativa</h2>
+      <div class="body">
+        <div class="f"><label for="acao">Ação imediata realizada <span class="req">*</span></label>
+          <textarea id="acao" required placeholder="Ex.: Equipamento parado, isolado e guinchado para oficina"></textarea></div>
+        <div class="f"><label for="responsavel">Responsável pelo atendimento <span class="req">*</span></label>
+          <input id="responsavel" required placeholder="Nome do mecânico / líder"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📸 Evidências</h2>
+      <div class="body">
+        <p class="hint" style="margin-top:0">Anexar fotos e vídeos do componente danificado e da região da falha, <b>quando seguro</b>.</p>
+        <div class="media-actions">
+          <button type="button" class="btn btn-out" id="btnCam">📷 Câmera</button>
+          <button type="button" class="btn btn-out" id="btnGal">🖼️ Fotos / Vídeos</button>
+        </div>
+        <input type="file" id="inCam" accept="image/*" capture="environment" class="hidden">
+        <input type="file" id="inGal" accept="image/*,video/*" multiple class="hidden">
+        <div class="thumbs" id="thumbs"></div>
+        <p class="hint" id="mediaInfo"></p>
+      </div>
+    </section>
+
+    <div class="warn">⚠️ Preservar o componente danificado para posterior análise de falha.</div>
+
+    <section class="card">
+      <h2>✉️ Destinatários do e-mail</h2>
+      <div class="body">
+        <div class="recips" id="recips"></div>
+        <div class="row f">
+          <input type="email" id="novoEmail" placeholder="novo@email.com" inputmode="email" autocapitalize="off">
+          <button type="button" class="btn btn-blue" id="btnAddEmail" style="flex:none">Adicionar</button>
+        </div>
+        <p class="hint">A lista fica salva neste aparelho para os próximos envios.</p>
+      </div>
+    </section>
+  </form>
+</main>
+
+<div class="bar"><div class="in">
+  <button class="btn btn-red main" id="btnEnviar">✉️ Enviar por e-mail (PDF + Excel)</button>
+  <div class="sec">
+    <button class="btn btn-out" id="btnPdf">📄 PDF</button>
+    <button class="btn btn-out" id="btnXlsx">📊 Excel</button>
+    <button class="btn btn-out" id="btnCopiar">📋 Texto</button>
+  </div>
+  <div class="mode" id="modeTxt"></div>
+</div></div>
+
+<!-- Histórico -->
+<div class="ov full-ov" id="ovHist"><div class="sheet">
+  <div class="hist-head">
+    <h3>🕘 Histórico</h3>
+    <button class="icon-btn" id="histFechar" aria-label="Fechar">✕</button>
+  </div>
+  <div class="hist-tools">
+    <input id="histBusca" placeholder="Buscar por frota, OS, componente, responsável..." type="search">
+    <div class="two">
+      <button class="btn btn-blue" id="histXlsx">📊 Baixar .xlsx</button>
+      <button class="btn btn-red" id="histEmail">✉️ Enviar .xlsx</button>
+    </div>
+    <div class="hcount" id="histCount"></div>
+  </div>
+  <div class="hist-list" id="histList"></div>
+</div></div>
+
+<!-- Configurações -->
+<div class="ov" id="ovCfg"><div class="sheet">
+  <h3>⚙️ Envio automático</h3>
+  <p>Para o app enviar o e-mail sozinho (PDF, Excel e vídeos anexados), cole o link do script do Google (Apps Script) publicado como <b>App da Web</b>. Sem isso, o app abre o seu aplicativo de e-mail com tudo pronto.</p>
+  <div class="f"><label for="cfgUrl">Link do App da Web (termina em /exec)</label>
+    <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off"></div>
+  <div class="f"><label for="cfgToken">Chave de acesso (a mesma definida no script)</label>
+    <input id="cfgToken" placeholder="Recomendado" autocapitalize="off"></div>
+  <div id="cfgMsg"></div>
+  <div class="stack">
+    <button class="btn btn-red" id="cfgSalvar">Salvar</button>
+    <button class="btn btn-out" id="cfgTestar">Testar conexão</button>
+    <button class="btn btn-out" id="cfgFechar">Fechar</button>
+  </div>
+  <p style="margin-top:14px;font-size:12px" id="cfgStorage"></p>
+</div></div>
+
+<!-- Envio manual / resultado -->
+<div class="ov" id="ovEnvio"><div class="sheet">
+  <h3 id="envTitulo">Pronto para enviar</h3>
+  <div id="envMsg"></div>
+  <p id="envTexto">Os arquivos foram gerados. Escolha como enviar:</p>
+  <div class="stack" id="envBtns">
+    <button class="btn btn-red" id="envShare">📤 Compartilhar PDF + Excel (Gmail/Outlook)</button>
+    <button class="btn btn-blue" id="envMailto">✉️ Abrir e-mail com destinatários e texto</button>
+    <button class="btn btn-out" id="envBaixar">⬇️ Baixar PDF e Excel para anexar</button>
+    <button class="btn btn-out" id="envCopyTo">📋 Copiar destinatários</button>
+  </div>
+  <div class="stack" style="margin-top:8px">
+    <button class="btn btn-out" id="envNovo" style="border-color:#ABEFC6;color:#067647">✅ Concluir e iniciar novo registro</button>
+    <button class="btn btn-out" id="envFechar">Voltar</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+</body>
+</html>
